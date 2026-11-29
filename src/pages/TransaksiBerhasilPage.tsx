@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Eye, Glasses, History, Package, Printer, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../store/auth";
+import { useSharedStore } from "../store/sharedStore";
 import { formatIDR } from "../components/ui";
 import { kasirApi } from "../lib/api";
 import MRLogo from "../components/MRLogo";
@@ -20,6 +21,7 @@ export default function TransaksiBerhasilPage() {
   const cart = useCart();
   const navigate = useNavigate();
   const { session } = useAuth();
+  const shared = useSharedStore();
   const [searchParams] = useSearchParams();
   const [strukOpen, setStrukOpen] = useState(false);
 
@@ -247,7 +249,7 @@ export default function TransaksiBerhasilPage() {
                 <div className="struk-logo">
                   <MRLogo size={44} />
                 </div>
-                <b>{session?.branch ? `Optik Mekar Jaya — ${session.branch}` : "Optik Mekar Jaya"}</b>
+                <b>{shared.settings.storeName}</b>
               </div>
               <div className="struk-meta">
                 <div>

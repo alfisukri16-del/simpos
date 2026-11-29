@@ -6,12 +6,10 @@ import {
   CheckCheck,
   ClipboardList,
   FilePlus2,
-  PackageCheck,
   TriangleAlert,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { adminNotificationApi, ApiError, type AdminNotification } from "../lib/api";
+import { adminNotificationApi, kasirNotificationApi, ApiError, type AdminNotification } from "../lib/api";
 import { useSharedStore } from "../store/sharedStore";
 
 type Role = "kasir" | "admin" | "pemilik";
@@ -120,31 +118,6 @@ function buildItems(role: Role, store: ReturnType<typeof useSharedStore>): Notif
     }
   }
 
-  if (role === "kasir") {
-    const datang = store.pos.filter((o) => o.status === "Sudah Datang").length;
-    if (datang) {
-      out.push({
-        id: "kasir-po-datang",
-        title: "PO sudah datang",
-        sub: `${datang} pesanan siap diambil pelanggan`,
-        to: "/pemesanan",
-        tone: "ok",
-        icon: PackageCheck,
-      });
-    }
-    const pending = store.transactions.filter((t) => t.status === "Pending").length;
-    if (pending) {
-      out.push({
-        id: "kasir-pembayaran-tertunda",
-        title: "Pembayaran tertunda",
-        sub: `${pending} transaksi belum diselesaikan`,
-        to: "/riwayat-transaksi",
-        tone: "warn",
-        icon: Wallet,
-      });
-    }
-  }
-
   return out;
 }
 
@@ -159,14 +132,16 @@ export default function NotificationBell({ role }: { role: Role }) {
   const [adminError, setAdminError] = useState("");
 
   useEffect(() => {
-    if (role !== "admin") return;
+    if (role !== "admin" && role !== "kasir") return;
 
     let active = true;
     const loadNotifications = async () => {
       setAdminLoading(true);
       setAdminError("");
       try {
-        const notifications = await adminNotificationApi.notifications();
+        const notifications = role === "kasir"
+          ? await kasirNotificationApi.notifications()
+          : await adminNotificationApi.notifications();
         if (active) {
           setAdminItems(notifications);
           const currentIds = new Set(notifications.map((item) => item.id));
@@ -190,7 +165,7 @@ export default function NotificationBell({ role }: { role: Role }) {
   }, [role]);
 
   const items = useMemo<NotifItem[]>(
-    () => role === "admin"
+    () => role === "admin" || role === "kasir"
       ? adminItems.map((item) => ({
           ...item,
           icon: item.icon === "po" ? ClipboardList : item.icon === "stock" ? TriangleAlert : FilePlus2,

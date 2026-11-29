@@ -584,8 +584,8 @@ export const kasirApi = {
       body: { productId, quantity },
     }),
   clearCart: () => requestData<unknown>("/api/kasir/keranjang/kosongkan", { method: "POST" }),
-  checkout: (payload: { customerId: number; paymentMethod: string; amountPaid?: number; discountAmount: number }) =>
-    requestData<{ transaction: ApiTransaction; items: ApiTransactionItem[] }>("/api/kasir/checkout", {
+  checkout: (payload: { customerId: number; paymentMethod: string; amountPaid?: number; discountAmount: number; idempotencyKey: string }) =>
+    requestData<{ transaction: ApiTransaction; items: ApiTransactionItem[]; replayed?: boolean }>("/api/kasir/checkout", {
       method: "POST",
       body: payload,
     }),
@@ -641,6 +641,21 @@ export const adminPoApi = {
 
 export const adminNotificationApi = {
   notifications: () => requestData<AdminNotification[]>("/api/admin/notifikasi"),
+};
+
+export const kasirNotificationApi = {
+  notifications: () => requestData<AdminNotification[]>("/api/kasir/notifikasi"),
+};
+
+export type StoreSettings = {
+  storeName: string;
+  storePhone: string;
+  storeAddress: string;
+  storeEmail: string;
+};
+
+export const storeApi = {
+  settings: () => requestData<StoreSettings>("/api/toko/pengaturan"),
 };
 
 export const adminInventoryApi = {

@@ -14,6 +14,7 @@ import {
 import { type PaymentMethod, type ResepRecord, type Transaction, type TrxStatus } from "../data/mock";
 import { BRANCH_ID } from "../store/sharedStore";
 import { useAuth } from "../store/auth";
+import { useSharedStore } from "../store/sharedStore";
 import { exportCsv, inPeriod, periodRange, stamp } from "../store/reports";
 import { kasirApi, type ApiTransaction, type ApiTransactionItem } from "../lib/api";
 import { Avatar, Chip, PageHeader, SearchBox, StatCard, StatusPill, formatIDR } from "../components/ui";
@@ -183,6 +184,7 @@ function StrukBody({ trx, storeName, storeAddress, cashier }: StrukBodyProps) {
 
 export default function RiwayatPage() {
   const { session } = useAuth();
+  const shared = useSharedStore();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [detailProducts, setDetailProducts] = useState<Record<string, NonNullable<Transaction["products"]>>>({});
   const [selectedRx, setSelectedRx] = useState<ResepRecord | undefined>();
@@ -800,8 +802,8 @@ export default function RiwayatPage() {
         <div className="struk-print struk-print-hidden" id="struk-print" aria-hidden="true">
           <StrukBody
             trx={active}
-            storeName={session?.branch ? `Optik Mekar Jaya — ${session.branch}` : "Optik Mekar Jaya"}
-            storeAddress=""
+            storeName={shared.settings.storeName}
+            storeAddress={shared.settings.storeAddress}
             cashier={session?.name ?? "Kasir"}
           />
         </div>

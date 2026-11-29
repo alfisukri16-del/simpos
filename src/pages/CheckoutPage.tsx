@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useModalDismiss } from "../lib/useModalDismiss";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -89,6 +89,10 @@ export default function CheckoutPage() {
   const [recipe, setRecipe] = useState<ApiRecipe | null>(null);
   const [po, setPo] = useState<KasirPo | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  // Dibuat sekali saat halaman dibuka, dipakai ulang bila klik tombol diulang.
+  const idempotencyKey = useRef<string>(
+    globalThis.crypto?.randomUUID?.() ?? `chk-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
 
   const taxableSubtotal = cart.poId ? cart.subtotal : cart.subtotal - cart.discount;
   const grandTotal = taxableSubtotal;
@@ -349,6 +353,7 @@ export default function CheckoutPage() {
         paymentMethod: cart.method,
         ...(cart.method === "Tunai" ? { amountPaid: cart.cashPaid } : {}),
         discountAmount: cart.discount,
+        idempotencyKey: idempotencyKey.current,
       });
       const transaction = saved.transaction;
       const dateTime = new Date(transaction.tanggal_transaksi.replace(" ", "T"));

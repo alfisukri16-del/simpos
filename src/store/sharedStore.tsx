@@ -6,6 +6,7 @@ import { ADMIN_STORE_KEY, DEMO_ADMIN } from "../data/admin";
 import {
   ownerManagementApi,
   ownerStockFlowApi,
+  storeApi,
   type OwnerBranchRow,
   type OwnerMutationRow,
   type OwnerOrderRow,
@@ -928,6 +929,30 @@ export function SharedProvider({ children }: { children: ReactNode }) {
     if (session?.role === "pemilik") void refreshOwnerData();
     else setOwnerDataStatus("idle");
   }, [session?.id, session?.role, refreshOwnerData]);
+
+  // Identitas toko dipakai semua peran (struk kasir), bukan hanya Pemilik.
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    storeApi.settings()
+      .then((settings) => {
+        if (!active) return;
+        setState((previous) => ({
+          ...previous,
+          settings: {
+            ...previous.settings,
+            storeName: settings.storeName || "Optik Mekar Jaya",
+            storePhone: settings.storePhone || "",
+            storeAddress: settings.storeAddress || "",
+            storeEmail: settings.storeEmail || "",
+          },
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [session?.id]);
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
