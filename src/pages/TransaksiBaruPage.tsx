@@ -86,7 +86,11 @@ export default function TransaksiBaruPage() {
     .sort((a, b) => {
       if (sort === "murah") return a.price - b.price;
       if (sort === "mahal") return b.price - a.price;
-      return 0;
+      // Default: kelompokkan kategori, lalu A–Z di dalam kategori.
+      const urutanKategori: Record<Category, number> = { Frame: 0, Lensa: 1, Aksesoris: 2 };
+      const selisih = urutanKategori[a.category] - urutanKategori[b.category];
+      if (selisih !== 0) return selisih;
+      return a.name.localeCompare(b.name, "id");
     });
 
   return (
@@ -136,7 +140,7 @@ export default function TransaksiBaruPage() {
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
               >
-                <option value="relevan">Urutkan</option>
+                <option value="relevan">Per Kategori</option>
                 <option value="murah">Harga terendah</option>
                 <option value="mahal">Harga tertinggi</option>
               </select>
