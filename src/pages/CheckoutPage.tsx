@@ -68,6 +68,15 @@ function ProductIcon({ category }: { category: string }) {
   return <Glasses size={20} strokeWidth={1.7} />;
 }
 
+// Panel "Produk Dipilih" memakai urutan yang sama dengan katalog kasir.
+function urutkanProdukDipilih<T extends { category: string; name: string }>(items: T[]): T[] {
+  const urutanKategori: Record<string, number> = { Frame: 0, Lensa: 1, Aksesoris: 2 };
+  return [...items].sort((a, b) => {
+    const selisih = (urutanKategori[a.category] ?? 9) - (urutanKategori[b.category] ?? 9);
+    return selisih !== 0 ? selisih : a.name.localeCompare(b.name, "id");
+  });
+}
+
 export default function CheckoutPage() {
   const cart = useCart();
   const { session } = useAuth();
@@ -616,7 +625,7 @@ export default function CheckoutPage() {
           {cart.items.length === 0 ? (
             <div className="empty-note">Belum ada produk dipilih.</div>
           ) : (
-            cart.items.map((i) => {
+            urutkanProdukDipilih(cart.items).map((i) => {
               const saldo = products.find((product) => String(product.id) === i.id)?.stok;
               const kurangStok = saldo !== undefined && i.qty > saldo;
               return (
@@ -694,7 +703,7 @@ export default function CheckoutPage() {
         </div>
 
         <div>
-          {cart.items.map((i) => (
+          {urutkanProdukDipilih(cart.items).map((i) => (
             <div key={i.id} className="co-product-line">
               <span className="cl-ico">
                 <ProductIcon category={i.category} />
