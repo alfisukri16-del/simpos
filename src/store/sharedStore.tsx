@@ -162,7 +162,7 @@ export type Mutation = {
   productId: string;
   branchId: string;
   arah: "IN" | "OUT";
-  sumber: "Penerimaan" | "Penjualan" | "Pengambilan PO" | "Pembatalan" | "Saldo Awal";
+  sumber: "Penerimaan" | "Penerimaan Pusat" | "Penjualan" | "Pengambilan PO" | "Pembatalan" | "Saldo Awal";
   qty: number; // bertanda: + masuk, - keluar
   sebelum: number;
   sesudah: number;
@@ -762,7 +762,7 @@ function ownerTransaction(row: OwnerTransactionRow): Transaction {
 }
 
 function ownerMutation(row: OwnerMutationRow): Mutation {
-  const sources: Mutation["sumber"][] = ["Penerimaan", "Penjualan", "Pengambilan PO", "Pembatalan", "Saldo Awal"];
+  const sources: Mutation["sumber"][] = ["Penerimaan", "Penerimaan Pusat", "Penjualan", "Pengambilan PO", "Pembatalan", "Saldo Awal"];
   return {
     id: `MUT-${String(row.id_mutasi).padStart(6, "0")}`,
     at: ownerDateTime(row.created_at),

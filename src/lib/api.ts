@@ -770,6 +770,16 @@ export const ownerStockFlowApi = {
         method: "POST",
         body: payload,
       }),
+      recordCentralReceipt: (payload: {
+        productId: number;
+        quantity: number;
+        reference: string;
+        note: string;
+        idempotencyKey: string;
+      }) => requestData<{ barang_id: number; saldo_sebelum: number; saldo_sesudah: number; duplicate?: boolean }>("/api/owner/stok-pusat/masuk", {
+        method: "POST",
+        body: payload,
+      }),
 };
 
 export const ownerManagementApi = {
