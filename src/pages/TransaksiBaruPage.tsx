@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { CATEGORIES, type Category } from "../data/catalog";
 import { useCart } from "../context/CartContext";
-import { kasirApi, type ApiProduct } from "../lib/api";
+import { API_BASE_URL, kasirApi, type ApiProduct } from "../lib/api";
 import { Chip, PageHeader, SearchBox, Steps, formatIDR } from "../components/ui";
 import "../styles/pages.css";
 
@@ -74,7 +74,7 @@ export default function TransaksiBaruPage() {
     price: Number(p.harga_jual),
     saldo: Number(p.stok),
     minimum: Number(p.stok_minimum),
-    photoUrl: p.foto ? `/${p.foto}` : null,
+    photoUrl: p.foto ? `${API_BASE_URL}/${p.foto}` : null,
   }));
 
   const brands = Array.from(new Set(catalog.map((p) => p.brand)));
